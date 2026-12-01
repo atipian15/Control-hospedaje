@@ -1008,11 +1008,55 @@ function cargarDatosDemo(mostrarAviso = true) {
     { id: "MOV-2", operacion_id: "OP-1001", movimiento: "cargo", concepto: "Agua / Snack", metodo_pago: "interno", monto: 15, fecha_hora: ahora },
     { id: "MOV-3", operacion_id: "OP-1002", movimiento: "pago", concepto: "Adelanto reserva", metodo_pago: "yape_plin", monto: 50, fecha_hora: ahora }
   ];
+
+
   state.comprobantes = [];
   state.cierresCaja = [];
   guardarLocal();
   renderAll();
   if (mostrarAviso) toast("Datos de ejemplo cargados");
+}
+
+function obtenerDetalleComprobante(operacionId) {
+  const op = state.operaciones.find(o => String(o.id) === String(operacionId));
+  if (!op) return [];
+
+  const unidad = state.unidades.find(u => String(u.id) === String(op.unidad_id));
+  const etiquetaUnidad = state.config.etiqueta_unidad || "Unidad";
+  const unidadTiempo = state.config.unidad_tiempo || "noche";
+  const cantidad = Number(op.cantidad_unidades_tiempo || 1);
+  const tarifa = Number(op.tarifa_pactada ?? op.total_base ?? 0);
+  const importeBase = Number(op.total_base ?? (cantidad * tarifa));
+
+  const items = [];
+
+  if (importeBase > 0) {
+    const nombreUnidad = unidad ? `${etiquetaUnidad} ${unidad.codigo || unidad.nombre || ""}`.trim() : etiquetaUnidad;
+    items.push({
+      descripcion: `${nombreUnidad} (${cantidad} ${unidadTiempo})`,
+      cantidad: cantidad,
+      precio_unitario: tarifa,
+      subtotal_item: importeBase
+    });
+  }
+
+  const cargos = (state.consumosPagos || []).filter(
+    m => String(m.operacion_id) === String(operacionId) && String(m.movimiento).toLowerCase() === "cargo"
+  );
+
+  cargos.forEach(c => {
+    const montoCargo = Number(c.monto || 0);
+    if (montoCargo > 0) {
+      items.push({
+        descripcion: c.concepto || "Consumo extra",
+        cantidad: 1,
+        precio_unitario: montoCargo,
+        subtotal_item: montoCargo
+      });
+    }
+  });
+
+  return items;
 }
 
 async function apiGet(action, params = {}) {
