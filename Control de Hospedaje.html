@@ -1009,7 +1009,6 @@ function cargarDatosDemo(mostrarAviso = true) {
     { id: "MOV-3", operacion_id: "OP-1002", movimiento: "pago", concepto: "Adelanto reserva", metodo_pago: "yape_plin", monto: 50, fecha_hora: ahora }
   ];
 
-
   state.comprobantes = [];
   state.cierresCaja = [];
   guardarLocal();
@@ -1043,7 +1042,7 @@ function obtenerDetalleComprobante(operacionId) {
   }
 
   const cargos = (state.consumosPagos || []).filter(
-    m => String(m.operacion_id) === String(operacionId) && String(m.movimiento).toLowerCase() === "cargo"
+    m => String(m.operacion_id) === String(operacionId) && String(m.movimiento || "").trim().toLowerCase() === "cargo"
   );
 
   cargos.forEach(c => {
@@ -1079,7 +1078,10 @@ function imprimirComprobanteConDetalle(comp, op, cli) {
     : `<tr><td colspan="4">Sin detalle de ítems</td></tr>`;
 
   const w = window.open("", "_blank", "width=460,height=640");
-  if (!w) return;
+  if (!w) {
+    toast("Permite ventanas emergentes para ver/imprimir el comprobante");
+    return;
+  }
   w.document.write(`
     <html>
       <head>
@@ -1098,7 +1100,7 @@ function imprimirComprobanteConDetalle(comp, op, cli) {
         <h3>${(state.config && state.config.nombre_negocio) || "Comprobante"}</h3>
         <div><strong>${comp.tipo_comprobante || "COMPROBANTE"}:</strong> ${comp.numero_completo || comp.id}</div>
         <div><strong>Operación:</strong> ${comp.operacion_id || "-"}</div>
-        ${cli ? `<div><strong>Cliente:</strong> ${cli.nombre_razon_social || ""} (${cli.tipo_doc || ""}: ${cli.num_doc || ""})</div>` : ""}
+        ${cli ? `<div><strong>${(state.config && state.config.etiqueta_cliente) || "Cliente"}:</strong> ${cli.nombre_razon_social || ""} (${cli.tipo_doc || ""}: ${cli.num_doc || ""})</div>` : ""}
         <hr/>
         <table>
           <thead>
@@ -1139,16 +1141,18 @@ function emitirComprobanteDetallado(operacionId, tipoComprobante = "BOLETA") {
   const igv = Number((totalFinal - subtotal).toFixed(2));
 
   const tipoUpper = String(tipoComprobante).toUpperCase();
-  const serie = tipoUpper === "FACTURA"
+  const esFactura = tipoUpper === "FACTURA";
+  const serie = esFactura
     ? ((state.config && state.config.serie_factura) || "F001")
     : ((state.config && state.config.serie_boleta) || "B001");
 
-  const existentesMismaSerie = (state.comprobantes || []).filter(x => String(x.serie) === String(serie));
-  const correlativoNum = existentesMismaSerie.length + 1;
+  const correlativoNum = esFactura
+    ? ++state.config.correlativo_factura
+    : ++state.config.correlativo_boleta;
   const correlativo = String(correlativoNum).padStart(6, "0");
 
   const comprobante = {
-    id: "COMP_" + Date.now(),
+    id: "CMP-" + Date.now().toString().slice(-6),
     operacion_id: op.id,
     cliente_id: cli ? cli.id : (op.cliente_id || ""),
     tipo_comprobante: tipoUpper,
@@ -1165,11 +1169,17 @@ function emitirComprobanteDetallado(operacionId, tipoComprobante = "BOLETA") {
 
   state.comprobantes = state.comprobantes || [];
   state.comprobantes.unshift(comprobante);
-  if (typeof guardarLocal === "function") guardarLocal();
-  if (typeof renderAll === "function") renderAll();
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast(`${tipoUpper} ${comprobante.numero_completo} generada con detalle`);
 
   imprimirComprobanteConDetalle(comprobante, op, cli);
   return comprobante;
+}
+
+function emitirComprobante(opId, tipo) {
+  return emitirComprobanteDetallado(opId, tipo);
 }
 
 function reimprimirComprobante(compId) {
@@ -1816,79 +1826,6 @@ async function finalizarCheckOut(opId, unidadId) {
   renderAll();
   toast("Check-Out completado • Unidad pasa a limpieza");
   await apiPost("cambiarEstadoOperacion", { operacion_id: opId, estado: "check_out" });
-}
-
-function emitirComprobante(opId, tipo) {
-  const op = state.operaciones.find(o => o.id === opId);
-  if (!op) return;
-  const total = Number(op.total_base || 0) + Number(op.total_consumos || 0);
-  const igvRate = Number(state.config.igv_porcentaje || 18) / 100;
-  const subtotal = +(total / (1 + igvRate)).toFixed(2);
-  const igv = +(total - subtotal).toFixed(2);
-
-  const esFactura = tipo === "FACTURA";
-  const serie = esFactura ? (state.config.serie_factura || "F001") : (state.config.serie_boleta || "B001");
-  const correlativo = esFactura
-    ? ++state.config.correlativo_factura
-    : ++state.config.correlativo_boleta;
-
-  const comp = {
-    id: "CMP-" + Date.now().toString().slice(-6),
-    operacion_id: opId,
-    tipo_comprobante: tipo,
-    numero_completo: `${serie}-${String(correlativo).padStart(6, "0")}`,
-    subtotal,
-    igv,
-    total: total.toFixed(2),
-    estado_sunat: "REGISTRADO_LOCAL"
-  };
-
-  state.comprobantes.push(comp);
-  guardarLocal();
-  cerrarModal("modalUnidad");
-  renderAll();
-  toast(`${tipo} ${comp.numero_completo} generada`);
-}
-
-function reimprimirComprobante(compId) {
-  const cp = state.comprobantes.find(x => x.id === compId);
-  if (!cp) return;
-  const op = state.operaciones.find(o => o.id === cp.operacion_id);
-  const cli = op ? state.clientes.find(c => c.id === op.cliente_id) : null;
-  const m = state.config.moneda_simbolo || "S/";
-
-  const w = window.open("", "_blank", "width=420,height=600");
-  if (!w) {
-    toast("Permite ventanas emergentes para reimprimir");
-    return;
-  }
-
-  w.document.write(`
-    <html>
-      <head>
-        <title>${cp.numero_completo}</title>
-        <style>
-          body { font-family: monospace; padding: 18px; font-size: 13px; color: #111; }
-          hr { border: none; border-top: 1px dashed #333; margin: 10px 0; }
-        </style>
-      </head>
-      <body>
-        <h3 style="margin:0 0 8px;">${state.config.nombre_negocio || "Comprobante"}</h3>
-        <div><strong>${cp.tipo_comprobante}:</strong> ${cp.numero_completo}</div>
-        <div><strong>Operación:</strong> ${cp.operacion_id}</div>
-        ${cli ? `<div><strong>${state.config.etiqueta_cliente}:</strong> ${cli.nombre_razon_social} (${cli.tipo_doc}: ${cli.num_doc})</div>` : ""}
-        <hr />
-        <div>Subtotal: ${m} ${Number(cp.subtotal || 0).toFixed(2)}</div>
-        <div>IGV: ${m} ${Number(cp.igv || 0).toFixed(2)}</div>
-        <div style="margin-top:4px;"><strong>Total: ${m} ${Number(cp.total || 0).toFixed(2)}</strong></div>
-        <div>Estado: ${cp.estado_sunat}</div>
-        <hr />
-        <small>Reimpresión de comprobante</small>
-        <script>window.onload = function () { window.print(); };<\/script>
-      </body>
-    </html>
-  `);
-  w.document.close();
 }
 
 function abrirModalCliente() {
