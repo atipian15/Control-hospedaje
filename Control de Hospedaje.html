@@ -1018,12 +1018,12 @@ function cargarDatosDemo(mostrarAviso = true) {
 }
 
 function obtenerDetalleComprobante(operacionId) {
-  const op = state.operaciones.find(o => String(o.id) === String(operacionId));
+  const op = (state.operaciones || []).find(o => String(o.id) === String(operacionId));
   if (!op) return [];
 
-  const unidad = state.unidades.find(u => String(u.id) === String(op.unidad_id));
-  const etiquetaUnidad = state.config.etiqueta_unidad || "Unidad";
-  const unidadTiempo = state.config.unidad_tiempo || "noche";
+  const unidad = (state.unidades || []).find(u => String(u.id) === String(op.unidad_id));
+  const etiquetaUnidad = (state.config && state.config.etiqueta_unidad) || "Unidad";
+  const unidadTiempo = (state.config && state.config.unidad_tiempo) || "noche";
   const cantidad = Number(op.cantidad_unidades_tiempo || 1);
   const tarifa = Number(op.tarifa_pactada ?? op.total_base ?? 0);
   const importeBase = Number(op.total_base ?? (cantidad * tarifa));
@@ -1031,7 +1031,9 @@ function obtenerDetalleComprobante(operacionId) {
   const items = [];
 
   if (importeBase > 0) {
-    const nombreUnidad = unidad ? `${etiquetaUnidad} ${unidad.codigo || unidad.nombre || ""}`.trim() : etiquetaUnidad;
+    const nombreUnidad = unidad
+      ? `${etiquetaUnidad} ${unidad.codigo || unidad.nombre || ""}`.trim()
+      : etiquetaUnidad;
     items.push({
       descripcion: `${nombreUnidad} (${cantidad} ${unidadTiempo})`,
       cantidad: cantidad,
@@ -1057,6 +1059,125 @@ function obtenerDetalleComprobante(operacionId) {
   });
 
   return items;
+}
+
+function imprimirComprobanteConDetalle(comp, op, cli) {
+  const m = (state.config && state.config.moneda_simbolo) || "S/";
+  const detalle = Array.isArray(comp.items) && comp.items.length
+    ? comp.items
+    : obtenerDetalleComprobante(comp.operacion_id);
+
+  const filasHtml = detalle.length
+    ? detalle.map(it => `
+        <tr>
+          <td>${it.descripcion}</td>
+          <td style="text-align:right;">${Number(it.cantidad || 1)}</td>
+          <td style="text-align:right;">${m} ${Number(it.precio_unitario || 0).toFixed(2)}</td>
+          <td style="text-align:right;">${m} ${Number(it.subtotal_item || 0).toFixed(2)}</td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="4">Sin detalle de ítems</td></tr>`;
+
+  const w = window.open("", "_blank", "width=460,height=640");
+  if (!w) return;
+  w.document.write(`
+    <html>
+      <head>
+        <title>${comp.numero_completo || comp.tipo_comprobante}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 16px; font-size: 13px; color: #111; }
+          h3 { margin: 0 0 8px 0; }
+          hr { border: none; border-top: 1px dashed #666; margin: 10px 0; }
+          table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+          th, td { border-bottom: 1px solid #ddd; padding: 6px 4px; font-size: 12px; }
+          th { text-align: left; background: #f5f5f5; }
+          .totales div { display: flex; justify-content: space-between; margin: 4px 0; }
+        </style>
+      </head>
+      <body>
+        <h3>${(state.config && state.config.nombre_negocio) || "Comprobante"}</h3>
+        <div><strong>${comp.tipo_comprobante || "COMPROBANTE"}:</strong> ${comp.numero_completo || comp.id}</div>
+        <div><strong>Operación:</strong> ${comp.operacion_id || "-"}</div>
+        ${cli ? `<div><strong>Cliente:</strong> ${cli.nombre_razon_social || ""} (${cli.tipo_doc || ""}: ${cli.num_doc || ""})</div>` : ""}
+        <hr/>
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th style="text-align:right;">Cant.</th>
+              <th style="text-align:right;">P. Unit.</th>
+              <th style="text-align:right;">Importe</th>
+            </tr>
+          </thead>
+          <tbody>${filasHtml}</tbody>
+        </table>
+        <div class="totales">
+          <div><span>Subtotal:</span><strong>${m} ${Number(comp.subtotal || 0).toFixed(2)}</strong></div>
+          <div><span>IGV:</span><strong>${m} ${Number(comp.igv || 0).toFixed(2)}</strong></div>
+          <div><span>Total:</span><strong>${m} ${Number(comp.total || 0).toFixed(2)}</strong></div>
+        </div>
+        <hr/>
+        <div><small>Estado: ${comp.estado_sunat || "EMITIDO"}</small></div>
+        <script>window.onload = function() { window.print(); };<\/script>
+      </body>
+    </html>
+  `);
+  w.document.close();
+}
+
+function emitirComprobanteDetallado(operacionId, tipoComprobante = "BOLETA") {
+  const op = (state.operaciones || []).find(o => String(o.id) === String(operacionId));
+  if (!op) return null;
+
+  const cli = (state.clientes || []).find(c => String(c.id) === String(op.cliente_id)) || null;
+  const items = obtenerDetalleComprobante(op.id);
+  const totalCalculado = items.reduce((acc, it) => acc + Number(it.subtotal_item || 0), 0);
+  const totalFinal = totalCalculado > 0 ? totalCalculado : Number(op.total_base || 0) + Number(op.total_consumos || 0);
+  const igvPorc = Number((state.config && state.config.igv_porcentaje) ?? 18);
+  const factorIgv = 1 + (igvPorc / 100);
+  const subtotal = Number((totalFinal / factorIgv).toFixed(2));
+  const igv = Number((totalFinal - subtotal).toFixed(2));
+
+  const tipoUpper = String(tipoComprobante).toUpperCase();
+  const serie = tipoUpper === "FACTURA"
+    ? ((state.config && state.config.serie_factura) || "F001")
+    : ((state.config && state.config.serie_boleta) || "B001");
+
+  const existentesMismaSerie = (state.comprobantes || []).filter(x => String(x.serie) === String(serie));
+  const correlativoNum = existentesMismaSerie.length + 1;
+  const correlativo = String(correlativoNum).padStart(6, "0");
+
+  const comprobante = {
+    id: "COMP_" + Date.now(),
+    operacion_id: op.id,
+    cliente_id: cli ? cli.id : (op.cliente_id || ""),
+    tipo_comprobante: tipoUpper,
+    serie: serie,
+    correlativo: correlativo,
+    numero_completo: `${serie}-${correlativo}`,
+    items: items,
+    subtotal: subtotal,
+    igv: igv,
+    total: Number(totalFinal.toFixed(2)),
+    estado_sunat: "REGISTRADO_LOCAL",
+    emitido_en: new Date().toISOString()
+  };
+
+  state.comprobantes = state.comprobantes || [];
+  state.comprobantes.unshift(comprobante);
+  if (typeof guardarLocal === "function") guardarLocal();
+  if (typeof renderAll === "function") renderAll();
+
+  imprimirComprobanteConDetalle(comprobante, op, cli);
+  return comprobante;
+}
+
+function reimprimirComprobante(compId) {
+  const cp = (state.comprobantes || []).find(x => String(x.id) === String(compId));
+  if (!cp) return;
+  const op = (state.operaciones || []).find(o => String(o.id) === String(cp.operacion_id)) || { id: cp.operacion_id };
+  const cli = (state.clientes || []).find(c => String(c.id) === String(cp.cliente_id || op.cliente_id)) || null;
+  imprimirComprobanteConDetalle(cp, op, cli);
 }
 
 async function apiGet(action, params = {}) {
