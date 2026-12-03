@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Unidades & Facturación</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --libre: #16a34a;
+      --ocupada: #dc2626;
+      --limpieza: #d97706;
+      --reservada: #7c3aed;
+      --mantenimiento: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR IZQUIERDO */
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .sidebar-brand small {
+      color: #94a3b8;
+      font-size: 0.74rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--sidebar-text);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-footer button {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-footer button:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* CONTENIDO PRINCIPAL */
+    .content-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-title h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .topbar-title small {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }
+
+    .btn-reserva {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.22);
+    }
+
+    .btn-reserva:hover {
+      background: linear-gradient(135deg, #6d28d9, #5b21b6);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    main {
+      max-width: 1220px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 20px 60px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi span {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+    }
+
+    .kpi strong {
+      font-size: 1.4rem;
+      margin-top: 5px;
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      min-width: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .grid-unidades {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .unidad-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--libre);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .unidad-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+    }
+
+    .unidad-card.libre { border-top-color: var(--libre); }
+    .unidad-card.ocupada { border-top-color: var(--ocupada); }
+    .unidad-card.limpieza { border-top-color: var(--limpieza); }
+    .unidad-card.reservada { border-top-color: var(--reservada); }
+    .unidad-card.mantenimiento { border-top-color: var(--mantenimiento); }
+
+    .unidad-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unidad-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .badge.libre { background: var(--libre); }
+    .badge.ocupada { background: var(--ocupada); }
+    .badge.limpieza { background: var(--limpieza); }
+    .badge.reservada { background: var(--reservada); }
+    .badge.mantenimiento { background: var(--mantenimiento); }
+
+    .huesped-box {
+      font-size: 0.8rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+    }
+
+    .metodos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metodo-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .metodo-card span {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+    }
+
+    .metodo-card strong {
+      font-size: 1.2rem;
+      margin-top: 4px;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+
+    .resumen-op {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .resumen-op div span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        padding: 12px 14px;
+      }
+      .sidebar-brand {
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+      }
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+      }
+      .sidebar-footer {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .row-2, .resumen-op {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- MENÚ LATERAL IZQUIERDO -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <div class="brand-icon" id="brandBadge">HG</div>
+        <div>
+          <h1 id="tituloNegocio">Sistema de Gestión</h1>
+          <small id="subtituloRubro">Modo Demo Local</small>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="tablero" onclick="cambiarTab('tablero', this)">
+          <span>⊞</span> Tablero
+        </button>
+        <button class="nav-item" data-tab="operaciones" onclick="cambiarTab('operaciones', this)">
+          <span>▤</span> Operaciones / Caja
+        </button>
+        <button class="nav-item" data-tab="cierre" onclick="cambiarTab('cierre', this)">
+          <span>◫</span> Cierre de caja
+        </button>
+        <button class="nav-item" data-tab="clientes" onclick="cambiarTab('clientes', this)">
+          <span>☺</span> Clientes
+        </button>
+        <button class="nav-item" data-tab="comprobantes" onclick="cambiarTab('comprobantes', this)">
+          <span>⎙</span> Comprobantes
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <button onclick="sincronizar()">↻ Sincronizar Sheets</button>
+      <button onclick="abrirModalAjustes()">⚙ Ajustes del sistema</button>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO DERECHO -->
+  <div class="content-area">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="tituloSeccionActual">Tablero de control</h2>
+        <small id="subtituloConexion">Configurable • Web & Móvil</small>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="sincronizar()">↻ Sincronizar</button>
+        <button class="btn-primary" onclick="abrirModalNuevaUnidad()">+ <span id="lblBtnUnidad">Unidad</span></button>
+        <button class="btn-secondary" onclick="abrirModalAjustes()">⚙ Ajustes</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="kpis" id="kpiContainer"></div>
+
+      <!-- TAB 1: TABLERO -->
+      <section id="tab-tablero" class="tab-content">
+        <div class="toolbar">
+          <input
+            type="text"
+            id="filtroTablero"
+            class="search-box"
+            placeholder="Buscar código, nombre o estado..."
+            oninput="renderUnidades()"
+          />
+        </div>
+        <div class="grid-unidades" id="unidadesGrid"></div>
+      </section>
+
+      <!-- TAB 2: OPERACIONES -->
+      <section id="tab-operaciones" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h3>Operaciones y reservas registradas</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th id="thUnidad">Unidad</th>
+                  <th id="thCliente">Cliente</th>
+                  <th>Estado</th>
+                  <th>Total</th>
+                  <th>Pagado</th>
+                  <th>Saldo</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaOperaciones"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CIERRE DE CAJA -->
+      <section id="tab-cierre" class="tab-content" style="display:none;">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0;">Resumen de caja del turno actual</h3>
+              <small id="rangoTurnoTexto" style="color:var(--muted);"></small>
+            </div>
+            <button class="btn-success" onclick="registrarCierreCaja()">Cerrar turno y guardar</button>
+          </div>
+
+          <div class="metodos-grid" id="resumenMetodosPago"></div>
+
+          <div class="row-2" style="align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Efectivo físico contado en caja (<span class="moneda-lbl">S/</span>)</label>
+              <input type="number" id="cierreEfectivoFisico" step="0.5" placeholder="0.00" oninput="calcularDiferenciaCaja()" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Observación de cierre (turno / responsable)</label>
+              <input id="cierreObservacion" placeholder="Ej. Turno mañana - sin novedades" />
+            </div>
+          </div>
+
+          <div id="resultadoArqueo" style="margin-top:12px; font-size:0.9rem; font-weight:600;"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Movimientos registrados en el turno</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Operación</th>
+                  <th>Tipo</th>
+                  <th>Concepto</th>
+                  <th>Método</th>
+                  <th>Monto</th>
+                </tr>
+              </thead>
+              <tbody id="tablaMovimientosTurno"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Historial de cierres de caja</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Total cobrado</th>
+                  <th>Efectivo esp.</th>
+                  <th>Efectivo físico</th>
+                  <th>Diferencia</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody id="tablaHistorialCierres"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CLIENTES -->
+      <section id="tab-clientes" class="tab-content" style="display:none;">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">Directorio de clientes</h3>
+            <button class="btn-primary" onclick="abrirModalCliente()">+ Nuevo cliente</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Documento</th>
+                  <th>Nombre / Razón social</th>
+                  <th>Teléfono</th>
+                  <th>Extras</th>
+                </tr>
+              </thead>
+              <tbody id="tablaClientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: COMPROBANTES -->
+      <section id="tab-comprobantes" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h3>Comprobantes / Tickets emitidos</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Tipo</th>
+                  <th>Operación</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaComprobantes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL NUEVA UNIDAD -->
+<div class="modal-backdrop" id="modalNuevaUnidad">
+  <div class="modal">
+    <h3 id="tituloModalNuevaUnidad">Nueva Unidad</h3>
+    <div class="row-2">
+      <div class="field">
+        <label>Código / Número *</label>
+        <input id="newUniCodigo" placeholder="Ej. 104" />
+      </div>
+      <div class="field">
+        <label>Tarifa base *</label>
+        <input type="number" id="newUniTarifa" value="80" step="0.5" min="0" />
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Nombre descriptivo</label>
+        <input id="newUniNombre" placeholder="Ej. Matrimonial con balcón" />
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <input id="newUniCategoria" placeholder="Simple, Doble, Suite..." />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button class="btn-secondary" onclick="cerrarModal('modalNuevaUnidad')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarNuevaUnidad()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL UNIDAD / OPERACIÓN / RESERVA -->
+<div class="modal-backdrop" id="modalUnidad">
+  <div class="modal" id="modalUnidadContenido"></div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-backdrop" id="modalCliente">
+  <div class="modal">
+    <h3>Registrar cliente</h3>
+    <div class="field">
+      <label>Tipo de documento</label>
+      <select id="cliTipoDoc">
+        <option value="DNI">DNI</option>
+        <option value="RUC">RUC</option>
+        <option value="PASAPORTE">PASAPORTE</option>
+        <option value="CE">CARNÉ EXTRANJERÍA</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Número de documento</label>
+      <input id="cliNumDoc" placeholder="Ej. 45678912 o 20123456789" />
+    </div>
+    <div class="field">
+      <label>Nombre completo o Razón social</label>
+      <input id="cliNombre" placeholder="Ej. Juan Pérez / Empresa SAC" />
+    </div>
+    <div class="field">
+      <label>Teléfono</label>
+      <input id="cliTelefono" placeholder="Ej. 999888777" />
+    </div>
+    <div class="field">
+      <label>Dato extra (según rubro: placa, nacionalidad, etc.)</label>
+      <input id="cliExtra" placeholder="Opcional" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn-secondary" onclick="cerrarModal('modalCliente')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AJUSTES / CONEXIÓN -->
+<div class="modal-backdrop" id="modalAjustes">
+  <div class="modal">
+    <h3>Configuración del sistema y conexión</h3>
+    <div class="field">
+      <label>URL de Google Apps Script (Web App)</label>
+      <input id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="field">
+      <label>API Key configurada en Apps Script</label>
+      <input id="cfgApiKey" placeholder="Tu clave secreta" />
+    </div>
+    <div class="field">
+      <label>Nombre del negocio</label>
+      <input id="cfgNombreNegocio" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Cobro con QR</label>
+        <select id="cfgQrModo">
+          <option value="estatico">QR fijo (mi QR + monto a la vista)</option>
+          <option value="api">QR dinámico (proveedor / API)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Texto del QR (ej. Yape 987 654 321)</label>
+        <input id="cfgQrEtiqueta" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Imagen de tu QR (Yape / Plin / banco)</label>
+      <input type="file" id="cfgQrArchivo" accept="image/*" onchange="cargarImagenQR(this)" />
+      <img id="cfgQrPreview" alt="" style="display:none; max-width:120px; margin-top:8px; border:1px solid var(--border); border-radius:8px;" />
+    </div>
+    <div class="field">
+      <label>Tipos de pago (aparecen al registrar un pago)</label>
+      <div id="catMetodos"></div>
+      <button type="button" class="btn-secondary" onclick="agregarCat('metodos')">+ Agregar tipo de pago</button>
+    </div>
+    <div class="field">
+      <label>Motivos de cargo extra</label>
+      <div id="catCargo"></div>
+      <button type="button" class="btn-secondary" onclick="agregarCat('cargo')">+ Agregar motivo</button>
+    </div>
+    <div class="field">
+      <label>Conceptos de pago / abono</label>
+      <div id="catPago"></div>
+      <button type="button" class="btn-secondary" onclick="agregarCat('pago')">+ Agregar concepto</button>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Etiqueta de unidad (singular)</label>
+        <input id="cfgEtiquetaUnidad" placeholder="Habitación, Box, Cancha..." />
+      </div>
+      <div class="field">
+        <label>Etiqueta de cliente (singular)</label>
+        <input id="cfgEtiquetaCliente" placeholder="Huésped, Paciente, Cliente..." />
+      </div>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>Unidad de tiempo</label>
+        <input id="cfgUnidadTiempo" placeholder="noche, hora, sesión..." />
+      </div>
+      <div class="field">
+        <label>Símbolo de moneda</label>
+        <input id="cfgMoneda" placeholder="S/ o $" />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn-secondary" onclick="cargarDatosDemo()">Restaurar Demo</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" onclick="cerrarModal('modalAjustes')">Cerrar</button>
+        <button class="btn-primary" onclick="guardarAjustes()">Guardar ajustes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalQR">
+  <div class="modal" style="max-width:380px; text-align:center;">
+    <h3>Cobro con QR</h3>
+    <div class="field">
+      <label>Importe a cobrar (<span class="moneda-lbl">S/</span>)</label>
+      <input type="number" id="qrMonto" step="0.5" min="0" oninput="actualizarQR()" style="font-size:1.6rem; text-align:center; font-weight:700;" />
+    </div>
+    <div id="qrContenedor" style="min-height:240px; display:grid; place-items:center;"></div>
+    <small id="qrEstado" style="color:var(--muted); display:block; margin-top:8px;"></small>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+      <button class="btn-secondary" onclick="cerrarCobroQR()">Cancelar</button>
+      <button class="btn-success" onclick="confirmarPagoQR()">Pago recibido</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "app_gestion_flexible_v3";
+
+// Métodos de pago: agregar uno aquí lo habilita en formularios, caja y arqueo
+const METODOS_DEF = [
+  { id: "efectivo", label: "Efectivo", color: "var(--libre)" },
+  { id: "yape_plin", label: "Yape / Plin", color: "var(--reservada)" },
+  { id: "qr", label: "QR", color: "#0891b2" },
+  { id: "tarjeta", label: "Tarjeta", color: "var(--primary)" },
+  { id: "transferencia", label: "Transferencia", color: "inherit" }
+];
+const opcionesMetodoPago = () => getMetodos().map(x => `<option value="${x.id}">${x.label}</option>`).join("");
+const CONCEPTOS_DEF = {
+  cargo: ["Consumo extra", "Servicio adicional", "Penalidad / daño", "Salida tardía"],
+  pago: ["Adelanto", "Abono", "Cancelación de saldo"]
+};
+const getMetodos = () => (state.config.metodos_pago && state.config.metodos_pago.length ? state.config.metodos_pago : METODOS_DEF);
+const getConceptos = tipo => state.config[tipo === "cargo" ? "conceptos_cargo" : "conceptos_pago"] || CONCEPTOS_DEF[tipo];
+const colorMetodo = id => (METODOS_DEF.find(x => x.id === id) || {}).color || "inherit";
+const etiquetaMetodo = id => {
+  if (id === "otro") return "Otros / sin clasificar";
+  return (getMetodos().find(x => x.id === id) || METODOS_DEF.find(x => x.id === id) || {}).label || id || "-";
+};
+const opcionesConceptos = tipo => getConceptos(tipo).map(c => `<option value="${esc(c)}"></option>`).join("");
+function registrarConcepto(tipo, txt) {
+  const clave = tipo === "cargo" ? "conceptos_cargo" : "conceptos_pago";
+  const lista = state.config[clave] || [...CONCEPTOS_DEF[tipo]];
+  if (!lista.some(x => x.toLowerCase() === txt.toLowerCase())) lista.push(txt);
+  state.config[clave] = lista;
+}
+function cambiarTipoMov() {
+  const tipo = document.getElementById("movTipo").value;
+  const dl = document.getElementById("listaConceptos");
+  if (dl) dl.innerHTML = opcionesConceptos(tipo);
+  const sel = document.getElementById("movMetodo");
+  if (sel) sel.style.display = tipo === "pago" ? "" : "none";
+}
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = p => p + "-" + (window.crypto && crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+const redondear = n => Math.round((Number(n) || 0) * 100) / 100;
+const fmtFecha = iso => { const d = new Date(iso); return isNaN(d) ? "-" : d.toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" }); };
+const unirPorId = (local = [], remoto = []) => {
+  const ids = new Set(remoto.map(x => x.id));
+  return [...remoto, ...local.filter(x => !ids.has(x.id))];
+};
+function recalcularOp(op) {
+  const movs = state.consumosPagos.filter(m => m.operacion_id === op.id);
+  const suma = t => movs.filter(m => m.movimiento === t).reduce((a, m) => a + Number(m.monto || 0), 0);
+  op.total_consumos = redondear(suma("cargo"));
+  op.total_pagado = redondear(suma("pago"));
+  op.saldo_pendiente = Math.max(0, redondear(Number(op.total_base || 0) + op.total_consumos - op.total_pagado));
+}
+
+let state = {
+  scriptUrl: "",
+  apiKey: "",
+  ultimoCierreIso: "",
+  config: {
+    nombre_negocio: "Hospedaje & Servicios",
+    rubro: "configurable",
+    etiqueta_unidad: "Habitación",
+    etiqueta_cliente: "Huésped",
+    unidad_tiempo: "noche",
+    moneda_simbolo: "S/",
+    igv_porcentaje: 18,
+    serie_boleta: "B001",
+    serie_factura: "F001",
+    correlativo_boleta: 0,
+    correlativo_factura: 0
+  },
+  unidades: [],
+  clientes: [],
+  operaciones: [],
+  consumosPagos: [],
+  comprobantes: [],
+  cierresCaja: [],
+  pendientes: []
+};
+
+function init() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("app_gestion_flexible_v2") || "null");
+    if (saved && typeof saved === "object") {
+      state = { ...state, ...saved, config: { ...state.config, ...(saved.config || {}) } };
+    }
+  } catch (e) {
+    console.warn("Datos locales ilegibles; se usan valores por defecto", e);
+  }
+  if (!state.unidades.length) {
+    cargarDatosDemo(false);
+  }
+  renderAll();
+}
+
+function guardarLocal() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { console.error(e); toast("No se pudo guardar en el navegador (almacenamiento lleno)"); }
+}
+
+function cargarDatosDemo(mostrarAviso = true) {
+  if (mostrarAviso && !confirm("Esto reemplazará TODOS los datos actuales por datos de ejemplo. ¿Continuar?")) return;
+  const ahora = new Date().toISOString();
+  state.ultimoCierreIso = "";
+  state.config = {
+    nombre_negocio: "Hospedaje El Mirador",
+    rubro: "hospedaje",
+    etiqueta_unidad: "Habitación",
+    etiqueta_cliente: "Huésped",
+    unidad_tiempo: "noche",
+    moneda_simbolo: "S/",
+    igv_porcentaje: 18,
+    serie_boleta: "B001",
+    serie_factura: "F001",
+    correlativo_boleta: state.config.correlativo_boleta || 0,
+    correlativo_factura: state.config.correlativo_factura || 0,
+    qr_modo: state.config.qr_modo || "estatico",
+    qr_imagen: state.config.qr_imagen || "",
+    qr_etiqueta: state.config.qr_etiqueta || "",
+    metodos_pago: state.config.metodos_pago,
+    conceptos_cargo: state.config.conceptos_cargo,
+    conceptos_pago: state.config.conceptos_pago
+  };
+  state.unidades = [
+    { id: "U-101", codigo: "101", nombre: "Simple Básica", categoria: "Simple", tarifa_base: 60, estado_actual: "libre" },
+    { id: "U-102", codigo: "102", nombre: "Matrimonial", categoria: "Doble", tarifa_base: 95, estado_actual: "ocupada" },
+    { id: "U-103", codigo: "103", nombre: "Familiar", categoria: "Triple", tarifa_base: 130, estado_actual: "limpieza" },
+    { id: "U-201", codigo: "201", nombre: "Suite Vista", categoria: "Suite", tarifa_base: 160, estado_actual: "reservada" }
+  ];
+  state.clientes = [
+    { id: "C-1", tipo_doc: "DNI", num_doc: "44556677", nombre_razon_social: "Ana Torres", telefono: "987654321", extra: "Nacional" }
+  ];
+  state.operaciones = [
+    {
+      id: "OP-1001",
+      unidad_id: "U-102",
+      cliente_id: "C-1",
+      cantidad_unidades_tiempo: 2,
+      tarifa_pactada: 95,
+      estado: "check_in",
+      total_base: 190,
+      total_consumos: 15,
+      total_pagado: 100,
+      saldo_pendiente: 105
+    },
+    {
+      id: "OP-1002",
+      unidad_id: "U-201",
+      cliente_id: "C-1",
+      fecha_ingreso: "2026-11-30T14:00",
+      cantidad_unidades_tiempo: 1,
+      tarifa_pactada: 160,
+      estado: "reservada",
+      total_base: 160,
+      total_consumos: 0,
+      total_pagado: 50,
+      saldo_pendiente: 110
+    }
+  ];
+  state.consumosPagos = [
+    { id: "MOV-1", operacion_id: "OP-1001", movimiento: "pago", concepto: "Adelanto habitación", metodo_pago: "efectivo", monto: 100, fecha_hora: ahora },
+    { id: "MOV-2", operacion_id: "OP-1001", movimiento: "cargo", concepto: "Agua / Snack", metodo_pago: "interno", monto: 15, fecha_hora: ahora },
+    { id: "MOV-3", operacion_id: "OP-1002", movimiento: "pago", concepto: "Adelanto reserva", metodo_pago: "yape_plin", monto: 50, fecha_hora: ahora }
+  ];
+
+  state.comprobantes = [];
+  state.cierresCaja = [];
+  guardarLocal();
+  renderAll();
+  if (mostrarAviso) toast("Datos de ejemplo cargados");
+}
+
+function obtenerDetalleComprobante(operacionId) {
+  const op = (state.operaciones || []).find(o => String(o.id) === String(operacionId));
+  if (!op) return [];
+
+  const unidad = (state.unidades || []).find(u => String(u.id) === String(op.unidad_id));
+  const etiquetaUnidad = (state.config && state.config.etiqueta_unidad) || "Unidad";
+  const unidadTiempo = (state.config && state.config.unidad_tiempo) || "noche";
+  const cantidad = Number(op.cantidad_unidades_tiempo || 1);
+  const tarifa = Number(op.tarifa_pactada ?? op.total_base ?? 0);
+  const importeBase = Number(op.total_base ?? (cantidad * tarifa));
+
+  const items = [];
+
+  if (importeBase > 0) {
+    const nombreUnidad = unidad
+      ? `${etiquetaUnidad} ${unidad.codigo || unidad.nombre || ""}`.trim()
+      : etiquetaUnidad;
+    items.push({
+      descripcion: `${nombreUnidad} (${cantidad} ${unidadTiempo})`,
+      cantidad: cantidad,
+      precio_unitario: tarifa,
+      subtotal_item: importeBase
+    });
+  }
+
+  const cargos = (state.consumosPagos || []).filter(
+    m => String(m.operacion_id) === String(operacionId) && String(m.movimiento || "").trim().toLowerCase() === "cargo"
+  );
+
+  cargos.forEach(c => {
+    const montoCargo = Number(c.monto || 0);
+    if (montoCargo > 0) {
+      items.push({
+        descripcion: c.concepto || "Consumo extra",
+        cantidad: 1,
+        precio_unitario: montoCargo,
+        subtotal_item: montoCargo
+      });
+    }
+  });
+
+  return items;
+}
+
+function obtenerPagosComprobante(operacionId) {
+  return (state.consumosPagos || [])
+    .filter(x => String(x.operacion_id) === String(operacionId) && String(x.movimiento || "").trim().toLowerCase() === "pago")
+    .sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora))
+    .map(x => ({
+      fecha_hora: x.fecha_hora,
+      concepto: x.concepto || "Pago",
+      metodo_pago: x.metodo_pago || "",
+      metodo_label: etiquetaMetodo(x.metodo_pago),
+      monto: Number(x.monto || 0)
+    }));
+}
+
+function imprimirComprobanteConDetalle(comp, op, cli) {
+  const m = (state.config && state.config.moneda_simbolo) || "S/";
+  const detalle = Array.isArray(comp.items) && comp.items.length
+    ? comp.items
+    : obtenerDetalleComprobante(comp.operacion_id);
+
+  const filasHtml = detalle.length
+    ? detalle.map(it => `
+        <tr>
+          <td>${esc(it.descripcion)}</td>
+          <td style="text-align:right;">${Number(it.cantidad || 1)}</td>
+          <td style="text-align:right;">${m} ${Number(it.precio_unitario || 0).toFixed(2)}</td>
+          <td style="text-align:right;">${m} ${Number(it.subtotal_item || 0).toFixed(2)}</td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="4">Sin detalle de ítems</td></tr>`;
+
+  const pagos = Array.isArray(comp.pagos) ? comp.pagos : obtenerPagosComprobante(comp.operacion_id);
+  const totalPagado = comp.total_pagado ?? redondear(pagos.reduce((a, x) => a + Number(x.monto || 0), 0));
+  const saldoPend = comp.saldo_pendiente ?? Math.max(0, redondear(Number(comp.total || 0) - totalPagado));
+  const filasPagos = pagos.length
+    ? pagos.map(x => `
+        <tr>
+          <td>${esc(fmtFecha(x.fecha_hora))}</td>
+          <td>${esc(x.concepto)}</td>
+          <td>${esc(x.metodo_label || etiquetaMetodo(x.metodo_pago))}</td>
+          <td style="text-align:right;">${m} ${Number(x.monto || 0).toFixed(2)}</td>
+        </tr>`).join("")
+    : `<tr><td colspan="4">Sin pagos registrados</td></tr>`;
+
+  const w = window.open("", "_blank", "width=460,height=640");
+  if (!w) {
+    toast("Permite ventanas emergentes para ver/imprimir el comprobante");
+    return;
+  }
+  w.document.write(`
+    <html>
+      <head>
+        <title>${esc(comp.numero_completo || comp.tipo_comprobante)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 16px; font-size: 13px; color: #111; }
+          h3 { margin: 0 0 8px 0; }
+          hr { border: none; border-top: 1px dashed #666; margin: 10px 0; }
+          table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+          th, td { border-bottom: 1px solid #ddd; padding: 6px 4px; font-size: 12px; }
+          th { text-align: left; background: #f5f5f5; }
+          .totales div { display: flex; justify-content: space-between; margin: 4px 0; }
+        </style>
+      </head>
+      <body>
+        <h3>${esc((state.config && state.config.nombre_negocio) || "Comprobante")}</h3>
+        <div><strong>${esc(comp.tipo_comprobante || "COMPROBANTE")}:</strong> ${esc(comp.numero_completo || comp.id)}</div>
+        <div><strong>Operación:</strong> ${esc(comp.operacion_id || "-")}</div>
+        ${cli ? `<div><strong>${esc((state.config && state.config.etiqueta_cliente) || "Cliente")}:</strong> ${esc(cli.nombre_razon_social || "")} (${esc(cli.tipo_doc || "")}: ${esc(cli.num_doc || "")})</div>` : ""}
+        <hr/>
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th style="text-align:right;">Cant.</th>
+              <th style="text-align:right;">P. Unit.</th>
+              <th style="text-align:right;">Importe</th>
+            </tr>
+          </thead>
+          <tbody>${filasHtml}</tbody>
+        </table>
+        <div class="totales">
+          <div><span>Subtotal:</span><strong>${m} ${Number(comp.subtotal || 0).toFixed(2)}</strong></div>
+          <div><span>IGV:</span><strong>${m} ${Number(comp.igv || 0).toFixed(2)}</strong></div>
+          <div><span>Total:</span><strong>${m} ${Number(comp.total || 0).toFixed(2)}</strong></div>
+        </div>
+        <hr/>
+        <div><strong>Detalle de pagos</strong></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Medio</th>
+              <th style="text-align:right;">Importe</th>
+            </tr>
+          </thead>
+          <tbody>${filasPagos}</tbody>
+        </table>
+        <div class="totales">
+          <div><span>Total pagado:</span><strong>${m} ${Number(totalPagado).toFixed(2)}</strong></div>
+          <div><span>Saldo pendiente:</span><strong>${m} ${Number(saldoPend).toFixed(2)}</strong></div>
+        </div>
+        <hr/>
+        <div><small>Estado: ${esc(comp.estado_sunat || "EMITIDO")}</small></div>
+        <script>window.onload = function() { window.print(); };<\/script>
+      </body>
+    </html>
+  `);
+  w.document.close();
+}
+
+function emitirComprobanteDetallado(operacionId, tipoComprobante = "BOLETA") {
+  const op = (state.operaciones || []).find(o => String(o.id) === String(operacionId));
+  if (!op) return null;
+
+  const cli = (state.clientes || []).find(c => String(c.id) === String(op.cliente_id)) || null;
+  const items = obtenerDetalleComprobante(op.id);
+  const totalCalculado = items.reduce((acc, it) => acc + Number(it.subtotal_item || 0), 0);
+  const totalFinal = totalCalculado > 0 ? totalCalculado : Number(op.total_base || 0) + Number(op.total_consumos || 0);
+  const igvPorc = Number((state.config && state.config.igv_porcentaje) ?? 18);
+  const factorIgv = 1 + (igvPorc / 100);
+  const subtotal = Number((totalFinal / factorIgv).toFixed(2));
+  const igv = Number((totalFinal - subtotal).toFixed(2));
+
+  const tipoUpper = String(tipoComprobante).toUpperCase();
+  const esFactura = tipoUpper === "FACTURA";
+  if (esFactura && !(cli && cli.tipo_doc === "RUC")) { toast("Para emitir factura el cliente debe tener RUC"); return null; }
+  if ((state.comprobantes || []).some(c => c.operacion_id === op.id && c.tipo_comprobante === tipoUpper) &&
+      !confirm(`Ya existe una ${tipoUpper} para esta operación. ¿Emitir otra?`)) return null;
+  const serie = esFactura
+    ? ((state.config && state.config.serie_factura) || "F001")
+    : ((state.config && state.config.serie_boleta) || "B001");
+
+  const correlativoNum = esFactura
+    ? ++state.config.correlativo_factura
+    : ++state.config.correlativo_boleta;
+  const correlativo = String(correlativoNum).padStart(6, "0");
+
+  const pagos = obtenerPagosComprobante(op.id);
+  const totalPagado = redondear(pagos.reduce((a, x) => a + x.monto, 0));
+  const comprobante = {
+    id: uid("CMP"),
+    operacion_id: op.id,
+    cliente_id: cli ? cli.id : (op.cliente_id || ""),
+    tipo_comprobante: tipoUpper,
+    serie: serie,
+    correlativo: correlativo,
+    numero_completo: `${serie}-${correlativo}`,
+    items: items,
+    subtotal: subtotal,
+    igv: igv,
+    total: Number(totalFinal.toFixed(2)),
+    pagos: pagos,
+    total_pagado: totalPagado,
+    saldo_pendiente: Math.max(0, redondear(totalFinal - totalPagado)),
+    estado_sunat: "SIN_ENVIAR_SUNAT",
+    emitido_en: new Date().toISOString()
+  };
+
+  state.comprobantes = state.comprobantes || [];
+  state.comprobantes.unshift(comprobante);
+  guardarLocal();
+  apiPost("registrarComprobante", comprobante);
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast(`${tipoUpper} ${comprobante.numero_completo} generada con detalle`);
+
+  imprimirComprobanteConDetalle(comprobante, op, cli);
+  return comprobante;
+}
+
+function emitirComprobante(opId, tipo) {
+  return emitirComprobanteDetallado(opId, tipo);
+}
+
+function reimprimirComprobante(compId) {
+  const cp = (state.comprobantes || []).find(x => String(x.id) === String(compId));
+  if (!cp) return;
+  const op = (state.operaciones || []).find(o => String(o.id) === String(cp.operacion_id)) || { id: cp.operacion_id };
+  const cli = (state.clientes || []).find(c => String(c.id) === String(cp.cliente_id || op.cliente_id)) || null;
+  imprimirComprobanteConDetalle(cp, op, cli);
+}
+
+async function apiGet(action, params = {}) {
+  if (!state.scriptUrl || !state.apiKey) return null;
+  const url = new URL(state.scriptUrl);
+  url.searchParams.set("apiKey", state.apiKey);
+  url.searchParams.set("action", action);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.json();
+}
+
+async function apiPost(action, payload = {}, encolar = true) {
+  if (!state.scriptUrl || !state.apiKey) return null;
+  try {
+    const res = await fetch(state.scriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ apiKey: state.apiKey, action, payload })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (err) {
+    if (encolar) {
+      state.pendientes.push({ action, payload, ts: Date.now() });
+      guardarLocal();
+      toast("Sin conexión: el cambio quedó pendiente de enviar");
+    }
+    return { ok: false, error: String(err.message || err) };
+  }
+}
+
+async function enviarPendientes() {
+  if (!state.pendientes.length) return true;
+  const cola = state.pendientes;
+  state.pendientes = [];
+  for (let i = 0; i < cola.length; i++) {
+    const r = await apiPost(cola[i].action, cola[i].payload, false);
+    if (!r || !r.ok) {
+      state.pendientes = cola.slice(i).concat(state.pendientes);
+      guardarLocal();
+      return false;
+    }
+  }
+  guardarLocal();
+  return true;
+}
+
+async function sincronizar() {
+  if (!state.scriptUrl || !state.apiKey) {
+    toast("Configura URL y API Key en Ajustes para sincronizar con Google Sheets");
+    return;
+  }
+  try {
+    toast("Sincronizando...");
+    if (!(await enviarPendientes())) {
+      toast("Hay cambios sin enviar; revisa la conexión y reintenta");
+      return;
+    }
+    const resp = await apiGet("bootstrap");
+    if (resp && resp.ok && resp.data) {
+      state.config = { ...state.config, ...resp.data.config };
+      state.unidades = resp.data.unidades || [];
+      state.clientes = resp.data.clientes || [];
+      state.operaciones = resp.data.operaciones || [];
+      state.consumosPagos = resp.data.consumosPagos || state.consumosPagos || [];
+      state.comprobantes = unirPorId(state.comprobantes, resp.data.comprobantes);
+      state.cierresCaja = unirPorId(state.cierresCaja, resp.data.cierresCaja);
+      guardarLocal();
+      renderAll();
+      toast("Sincronizado con Google Sheets");
+    } else {
+      toast("Error: " + (resp?.error || "No se pudo sincronizar"));
+    }
+  } catch (err) {
+    toast("Error de red al sincronizar");
+  }
+}
+
+function renderAll() {
+  const c = state.config;
+  const nombre = c.nombre_negocio || "Sistema de Gestión";
+  const moneda = c.moneda_simbolo || "S/";
+  document.getElementById("tituloNegocio").textContent = nombre;
+  document.getElementById("brandBadge").textContent = nombre
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0].toUpperCase())
+    .join("") || "SG";
+  document.getElementById("subtituloRubro").textContent = `${c.etiqueta_unidad} / ${c.unidad_tiempo}`;
+  document.getElementById("subtituloConexion").textContent =
+    `${c.etiqueta_unidad} por ${c.unidad_tiempo} • ${state.scriptUrl ? "Conectado a Google Sheets" : "Modo Local"}`;
+  document.getElementById("lblBtnUnidad").textContent = c.etiqueta_unidad;
+  document.getElementById("thUnidad").textContent = c.etiqueta_unidad;
+  document.getElementById("thCliente").textContent = c.etiqueta_cliente;
+  document.querySelectorAll(".moneda-lbl").forEach(el => el.textContent = moneda);
+
+  renderKpis();
+  renderUnidades();
+  renderOperaciones();
+  renderCierreCaja();
+  renderClientes();
+  renderComprobantes();
+}
+
+function renderKpis() {
+  const libres = state.unidades.filter(u => u.estado_actual === "libre").length;
+  const reservadas = state.unidades.filter(u => u.estado_actual === "reservada").length;
+  const ocupadas = state.unidades.filter(u => u.estado_actual === "ocupada").length;
+  const limpieza = state.unidades.filter(u => u.estado_actual === "limpieza").length;
+  const saldoTotal = state.operaciones
+    .filter(o => o.estado !== "cancelada")
+    .reduce((acc, o) => acc + Number(o.saldo_pendiente || 0), 0);
+
+  const m = state.config.moneda_simbolo || "S/";
+  document.getElementById("kpiContainer").innerHTML = `
+    <div class="kpi"><span>Libres</span><strong style="color:var(--libre);">${libres}</strong></div>
+    <div class="kpi"><span>Reservadas</span><strong style="color:var(--reservada);">${reservadas}</strong></div>
+    <div class="kpi"><span>Ocupadas</span><strong style="color:var(--ocupada);">${ocupadas}</strong></div>
+    <div class="kpi"><span>En limpieza</span><strong style="color:var(--limpieza);">${limpieza}</strong></div>
+    <div class="kpi"><span>Saldo por cobrar</span><strong>${m} ${saldoTotal.toFixed(2)}</strong></div>
+  `;
+}
+
+function getMovimientosTurnoActual() {
+  const corte = state.ultimoCierreIso || "";
+  return (state.consumosPagos || []).filter(m => !corte || new Date(m.fecha_hora) > new Date(corte));
+}
+
+function calcularResumenCaja() {
+  const movs = getMovimientosTurnoActual();
+  const pagos = movs.filter(m => m.movimiento === "pago");
+  const cargos = movs.filter(m => m.movimiento === "cargo");
+
+  const porMetodo = Object.fromEntries(getMetodos().map(x => [x.id, 0]));
+
+  pagos.forEach(p => {
+    const metodo = p.metodo_pago || "otro";
+    porMetodo[metodo] = (porMetodo[metodo] || 0) + Number(p.monto || 0);
+  });
+
+  const totalCobrado = Object.values(porMetodo).reduce((a, b) => a + b, 0);
+  const totalCargos = cargos.reduce((a, c) => a + Number(c.monto || 0), 0);
+
+  return { movs, porMetodo, totalCobrado, totalCargos };
+}
+
+function renderCierreCaja() {
+  const m = state.config.moneda_simbolo || "S/";
+  const { movs, porMetodo, totalCobrado, totalCargos } = calcularResumenCaja();
+
+  document.getElementById("rangoTurnoTexto").textContent = state.ultimoCierreIso
+    ? `Desde el último cierre: ${fmtFecha(state.ultimoCierreIso)}`
+    : "Turno actual (desde el inicio de registros)";
+
+  const idsCfg = getMetodos().map(x => x.id);
+  const ids = [...idsCfg, ...Object.keys(porMetodo).filter(k => !idsCfg.includes(k) && porMetodo[k])];
+  const tarjetas = ids.map(id =>
+    `<div class="metodo-card"><span>${esc(etiquetaMetodo(id))}</span><strong style="color:${colorMetodo(id)};">${m} ${(porMetodo[id] || 0).toFixed(2)}</strong></div>`);
+  tarjetas.push(`<div class="metodo-card"><span>Total cobrado</span><strong>${m} ${totalCobrado.toFixed(2)}</strong></div>`);
+  tarjetas.push(`<div class="metodo-card"><span>Cargos extras</span><strong style="color:var(--limpieza);">${m} ${totalCargos.toFixed(2)}</strong></div>`);
+  document.getElementById("resumenMetodosPago").innerHTML = tarjetas.join("");
+
+  document.getElementById("tablaMovimientosTurno").innerHTML = movs.length
+    ? [...movs].reverse().map(mv => `
+        <tr>
+          <td>${fmtFecha(mv.fecha_hora)}</td>
+          <td>${esc(mv.operacion_id)}</td>
+          <td><span class="badge ${mv.movimiento === "pago" ? "libre" : "limpieza"}">${mv.movimiento}</span></td>
+          <td>${esc(mv.concepto || "-")}</td>
+          <td>${esc(etiquetaMetodo(mv.metodo_pago))}</td>
+          <td><strong>${m} ${Number(mv.monto || 0).toFixed(2)}</strong></td>
+        </tr>
+      `).join("")
+    : `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Sin movimientos en el turno actual</td></tr>`;
+
+  document.getElementById("tablaHistorialCierres").innerHTML = (state.cierresCaja || []).length
+    ? [...state.cierresCaja].reverse().map(cr => {
+        const dif = Number(cr.diferencia || 0);
+        const difColor = dif === 0 ? "var(--libre)" : (dif > 0 ? "var(--primary)" : "var(--ocupada)");
+        return `
+          <tr>
+            <td>${fmtFecha(cr.fecha_hora)}</td>
+            <td><strong>${m} ${Number(cr.total_cobrado || 0).toFixed(2)}</strong></td>
+            <td>${m} ${Number(cr.efectivo_esperado || 0).toFixed(2)}</td>
+            <td>${m} ${Number(cr.efectivo_fisico || 0).toFixed(2)}</td>
+            <td style="color:${difColor}; font-weight:700;">${dif >= 0 ? "+" : ""}${m} ${dif.toFixed(2)}</td>
+            <td>${esc(cr.observacion || "-")}</td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Aún no hay cierres registrados</td></tr>`;
+
+  calcularDiferenciaCaja();
+}
+
+function calcularDiferenciaCaja() {
+  const m = state.config.moneda_simbolo || "S/";
+  const { porMetodo } = calcularResumenCaja();
+  const esperado = Number(porMetodo.efectivo || 0);
+  const rawFisico = document.getElementById("cierreEfectivoFisico")?.value;
+  const el = document.getElementById("resultadoArqueo");
+  if (!el) return;
+
+  if (rawFisico === "" || rawFisico === undefined) {
+    el.innerHTML = `Efectivo esperado en caja: <span style="color:var(--libre);">${m} ${esperado.toFixed(2)}</span>`;
+    return;
+  }
+
+  const fisico = Number(rawFisico || 0);
+  const dif = +(fisico - esperado).toFixed(2);
+  if (dif === 0) {
+    el.innerHTML = `<span style="color:var(--libre);">✓ Caja cuadrada exacta (${m} ${esperado.toFixed(2)})</span>`;
+  } else if (dif > 0) {
+    el.innerHTML = `<span style="color:var(--primary);">▲ Sobrante de efectivo: +${m} ${dif.toFixed(2)}</span>`;
+  } else {
+    el.innerHTML = `<span style="color:var(--ocupada);">▼ Faltante de efectivo: -${m} ${Math.abs(dif).toFixed(2)}</span>`;
+  }
+}
+
+function registrarCierreCaja() {
+  const m = state.config.moneda_simbolo || "S/";
+  const { porMetodo, totalCobrado, totalCargos } = calcularResumenCaja();
+  const esperado = Number(porMetodo.efectivo || 0);
+  const rawFisico = document.getElementById("cierreEfectivoFisico").value;
+  const fisico = rawFisico === "" ? esperado : Number(rawFisico || 0);
+  const diferencia = +(fisico - esperado).toFixed(2);
+  const observacion = document.getElementById("cierreObservacion").value.trim();
+
+  if (!confirm(`¿Confirmar cierre de caja por ${m} ${totalCobrado.toFixed(2)}? Esto iniciará un nuevo conteo de turno.`)) {
+    return;
+  }
+
+  const ahoraIso = new Date().toISOString();
+  const cierre = {
+    id: uid("CIERRE"),
+    fecha_hora: ahoraIso,
+    total_cobrado: totalCobrado,
+    total_cargos: totalCargos,
+    efectivo_esperado: esperado,
+    efectivo_fisico: fisico,
+    diferencia,
+    detalle_metodos: porMetodo,
+    observacion
+  };
+
+  state.cierresCaja.push(cierre);
+  apiPost("registrarCierre", cierre);
+  state.ultimoCierreIso = ahoraIso;
+  document.getElementById("cierreEfectivoFisico").value = "";
+  document.getElementById("cierreObservacion").value = "";
+  guardarLocal();
+  renderCierreCaja();
+  toast("Cierre de caja guardado");
+}
+
+function renderUnidades() {
+  const m = state.config.moneda_simbolo || "S/";
+  const filtro = (document.getElementById("filtroTablero")?.value || "").trim().toLowerCase();
+  const grid = document.getElementById("unidadesGrid");
+
+  const filtradas = state.unidades.filter(u => {
+    if (!filtro) return true;
+    const texto = `${u.codigo || ""} ${esc(u.nombre || "")} ${u.categoria || ""} ${u.estado_actual || ""}`.toLowerCase();
+    return texto.includes(filtro);
+  });
+
+  if (!filtradas.length) {
+    grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--muted);">No se encontraron ${esc(state.config.etiqueta_unidad)}s con ese filtro.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtradas.map(u => {
+    const opActiva = state.operaciones.find(
+      o => o.unidad_id === u.id && (o.estado === "check_in" || o.estado === "reservada")
+    );
+    const cli = opActiva ? state.clientes.find(c => c.id === opActiva.cliente_id) : null;
+
+    return `
+      <div class="unidad-card ${esc(u.estado_actual)}" onclick="abrirModalUnidad('${u.id}')">
+        <div class="unidad-top">
+          <strong class="unidad-title">${esc(state.config.etiqueta_unidad)} ${esc(u.codigo)}</strong>
+          <span class="badge ${esc(u.estado_actual)}">${esc(u.estado_actual)}</span>
+        </div>
+        <div style="font-size:0.86rem; color:var(--muted);">${esc(u.nombre || u.categoria || "")}</div>
+        <div style="font-size:1rem; font-weight:700;">
+          ${m} ${Number(u.tarifa_base || 0).toFixed(2)} <small style="font-weight:500; color:var(--muted);">/ ${esc(state.config.unidad_tiempo)}</small>
+        </div>
+        ${cli ? `<div class="huesped-box">
+          ${esc(state.config.etiqueta_cliente)}: <strong>${esc(cli.nombre_razon_social)}</strong><br/>
+          ${opActiva.fecha_ingreso ? `Ingreso: <strong>${String(opActiva.fecha_ingreso).replace("T", " ").slice(0, 16)}</strong><br/>` : ""}
+          Saldo: <strong>${m} ${Number(opActiva.saldo_pendiente || 0).toFixed(2)}</strong>
+        </div>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+function abrirModalNuevaUnidad() {
+  document.getElementById("tituloModalNuevaUnidad").textContent = `Nuevo(a) ${state.config.etiqueta_unidad}`;
+  document.getElementById("newUniCodigo").value = "";
+  document.getElementById("newUniTarifa").value = "80";
+  document.getElementById("newUniNombre").value = "";
+  document.getElementById("newUniCategoria").value = "";
+  document.getElementById("modalNuevaUnidad").classList.add("open");
+}
+
+async function guardarNuevaUnidad() {
+  const codigoLimpio = document.getElementById("newUniCodigo").value.trim();
+  if (!codigoLimpio) {
+    toast("Ingresa un código o número");
+    return;
+  }
+
+  const yaExiste = state.unidades.some(
+    u => String(u.codigo || "").trim().toLowerCase() === codigoLimpio.toLowerCase()
+  );
+  if (yaExiste) {
+    toast(`Ya existe un(a) ${state.config.etiqueta_unidad} con el código "${codigoLimpio}"`);
+    return;
+  }
+
+  const tarifa = Number(document.getElementById("newUniTarifa").value || 0);
+  const nombre = document.getElementById("newUniNombre").value.trim() || `${esc(state.config.etiqueta_unidad)} ${codigoLimpio}`;
+  const categoria = document.getElementById("newUniCategoria").value.trim() || "Estándar";
+
+  const nueva = {
+    id: uid("U"),
+    codigo: codigoLimpio,
+    nombre,
+    categoria,
+    tarifa_base: tarifa,
+    estado_actual: "libre"
+  };
+
+  state.unidades.push(nueva);
+  guardarLocal();
+  cerrarModal("modalNuevaUnidad");
+  renderAll();
+  toast(`${state.config.etiqueta_unidad} agregada`);
+
+  const resp = await apiPost("upsertUnidad", nueva);
+  if (resp && !resp.ok) {
+    toast("Aviso Sheets: " + resp.error);
+  }
+}
+
+function abrirModalUnidad(unidadId) {
+  movPend = [];
+  const u = state.unidades.find(x => x.id === unidadId);
+  if (!u) return;
+  const m = state.config.moneda_simbolo || "S/";
+  const opActiva = state.operaciones.find(
+    o => o.unidad_id === u.id && (o.estado === "check_in" || o.estado === "reservada")
+  );
+
+  let html = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <h3 style="margin:0;">${esc(state.config.etiqueta_unidad)} ${esc(u.codigo)}</h3>
+      <span class="badge ${esc(u.estado_actual)}">${esc(u.estado_actual)}</span>
+    </div>
+  `;
+
+  if (!opActiva) {
+    const opcionesClientes = state.clientes
+      .map(c => `<option value="${c.id}">${esc(c.nombre_razon_social)} (${esc(c.num_doc)})</option>`)
+      .join("");
+    const ahoraLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+    html += `
+      <div class="field">
+        <label>${esc(state.config.etiqueta_cliente)}</label>
+        <select id="opClienteId">${opcionesClientes}</select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Fecha y hora de ingreso</label>
+          <input type="datetime-local" id="opFechaIngreso" value="${ahoraLocal}" />
+        </div>
+        <div class="field">
+          <label>Cantidad (${esc(state.config.unidad_tiempo)}s)</label>
+          <input type="number" id="opCantidad" value="1" min="1" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Tarifa (${m})</label>
+          <input type="number" id="opTarifa" value="${u.tarifa_base || 0}" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Adelanto / Pago inicial (${m})</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="opAdelanto" value="0" step="0.5" />
+            <select id="opMetodoPago" style="max-width:130px;">
+              ${opcionesMetodoPago()}
+            </select>
+          </div>
+        </div>
+      </div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+      <div class="row-2">
+        <div class="field">
+          <label>Nombre / Descripción</label>
+          <input id="uNombreEdit" value="${esc(u.nombre || "")}" />
+        </div>
+        <div class="field">
+          <label>Estado manual</label>
+          <select id="uEstadoManual">
+            <option value="libre" ${u.estado_actual === "libre" ? "selected" : ""}>Libre</option>
+            <option value="limpieza" ${u.estado_actual === "limpieza" ? "selected" : ""}>Limpieza</option>
+            <option value="mantenimiento" ${u.estado_actual === "mantenimiento" ? "selected" : ""}>Mantenimiento</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-danger" onclick="eliminarUnidad('${u.id}')">Eliminar</button>
+          <button class="btn-secondary" onclick="actualizarDatosUnidad('${u.id}')">Guardar cambios</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="cerrarModal('modalUnidad')">Cerrar</button>
+          <button class="btn-reserva" onclick="iniciarOperacion('${u.id}', 'reservada')">Reservar</button>
+          <button class="btn-primary" onclick="iniciarOperacion('${u.id}', 'check_in')">Check-In</button>
+        </div>
+      </div>
+    `;
+  } else if (opActiva.estado === "reservada") {
+    const cli = state.clientes.find(c => c.id === opActiva.cliente_id);
+    const total = Number(opActiva.total_base || 0) + Number(opActiva.total_consumos || 0);
+    html += `
+      <div class="field" style="margin-bottom:10px;">
+        <strong>${esc(state.config.etiqueta_cliente)}:</strong> ${esc(cli ? cli.nombre_razon_social : opActiva.cliente_id)}<br/>
+        ${opActiva.fecha_ingreso ? `<small style="color:var(--muted);">Ingreso previsto: ${String(opActiva.fecha_ingreso).replace("T", " ").slice(0, 16)}</small>` : ""}
+      </div>
+      <div class="resumen-op">
+        <div><span>Total</span><strong>${m} ${total.toFixed(2)}</strong></div>
+        <div><span>Adelanto</span><strong>${m} ${Number(opActiva.total_pagado || 0).toFixed(2)}</strong></div>
+        <div><span>Saldo pendiente</span><strong style="color:var(--reservada);">${m} ${Number(opActiva.saldo_pendiente || 0).toFixed(2)}</strong></div>
+      </div>
+      <div class="field">
+        <label>Registrar abono adicional (${m})</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="hidden" id="movTipo" value="pago" />
+          <select id="movMetodo" style="max-width:130px;">
+            ${opcionesMetodoPago()}
+          </select>
+          <input id="movConcepto" list="listaConceptos" placeholder="Concepto (elige o escribe uno nuevo)" autocomplete="off" style="flex:1; min-width:130px;" />
+          <datalist id="listaConceptos">${opcionesConceptos("pago")}</datalist>
+          <input type="number" id="movMonto" placeholder="Monto" style="max-width:100px;" />
+          <button class="btn-secondary" onclick="agregarLineaMov()">+ Otro concepto</button>
+          <button class="btn-primary" onclick="agregarMovimiento('${opActiva.id}')">Abonar</button>
+        </div>
+        <div id="movLista"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <div style="display:flex; gap:6px;">
+          <button class="btn-secondary" onclick="cerrarModal('modalUnidad')">Cerrar</button>
+          <button class="btn-danger" onclick="cancelarReserva('${opActiva.id}', '${u.id}')">Cancelar reserva</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="abrirCobroQR('${opActiva.id}')">Cobrar con QR</button>
+          <button class="btn-primary" onclick="confirmarCheckInReserva('${opActiva.id}', '${u.id}')">Confirmar Check-In</button>
+        </div>
+      </div>
+    `;
+  } else {
+    const cli = state.clientes.find(c => c.id === opActiva.cliente_id);
+    const total = Number(opActiva.total_base || 0) + Number(opActiva.total_consumos || 0);
+    html += `
+      <div class="field" style="margin-bottom:10px;">
+        <strong>${esc(state.config.etiqueta_cliente)}:</strong> ${esc(cli ? cli.nombre_razon_social : opActiva.cliente_id)}
+      </div>
+      <div class="resumen-op">
+        <div><span>Total</span><strong>${m} ${total.toFixed(2)}</strong></div>
+        <div><span>Pagado</span><strong>${m} ${Number(opActiva.total_pagado || 0).toFixed(2)}</strong></div>
+        <div><span>Saldo pendiente</span><strong style="color:var(--ocupada);">${m} ${Number(opActiva.saldo_pendiente || 0).toFixed(2)}</strong></div>
+      </div>
+      <div class="field">
+        <label>Registrar cargo extra o pago (${m})</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <select id="movTipo" style="max-width:120px;" onchange="cambiarTipoMov()">
+            <option value="cargo">Cargo extra</option>
+            <option value="pago">Pago / Abono</option>
+          </select>
+          <select id="movMetodo" style="max-width:130px; display:none;">
+            ${opcionesMetodoPago()}
+          </select>
+          <input id="movConcepto" list="listaConceptos" placeholder="Concepto (elige o escribe uno nuevo)" autocomplete="off" style="flex:1; min-width:120px;" />
+          <datalist id="listaConceptos">${opcionesConceptos("cargo")}</datalist>
+          <input type="number" id="movMonto" placeholder="Monto" style="max-width:95px;" />
+          <button class="btn-secondary" onclick="agregarLineaMov()">+ Otro concepto</button>
+          <button class="btn-primary" onclick="agregarMovimiento('${opActiva.id}')">Registrar</button>
+        </div>
+        <div id="movLista"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn-secondary" onclick="cerrarModal('modalUnidad')">Cerrar</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="abrirCobroQR('${opActiva.id}')">Cobrar con QR</button>
+          <button class="btn-secondary" onclick="emitirComprobante('${opActiva.id}', 'BOLETA')">Emitir Boleta</button>
+          <button class="btn-secondary" onclick="emitirComprobante('${opActiva.id}', 'FACTURA')">Emitir Factura</button>
+          <button class="btn-success" onclick="finalizarCheckOut('${opActiva.id}', '${u.id}')">Check-Out</button>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("modalUnidadContenido").innerHTML = html;
+  document.getElementById("modalUnidad").classList.add("open");
+}
+
+async function actualizarDatosUnidad(unidadId) {
+  const u = state.unidades.find(x => x.id === unidadId);
+  if (!u) return;
+  u.estado_actual = document.getElementById("uEstadoManual").value;
+  u.nombre = document.getElementById("uNombreEdit").value.trim() || u.nombre;
+  u.tarifa_base = Number(document.getElementById("opTarifa").value || u.tarifa_base);
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast("Cambios guardados");
+  await apiPost("upsertUnidad", u);
+}
+
+async function eliminarUnidad(unidadId) {
+  const u = state.unidades.find(x => x.id === unidadId);
+  if (!u) return;
+
+  if (u.estado_actual === "ocupada" || u.estado_actual === "reservada") {
+    toast(`No puedes eliminar un(a) ${state.config.etiqueta_unidad} en estado ${u.estado_actual}`);
+    return;
+  }
+
+  const confirmar = confirm(`¿Seguro que deseas eliminar ${state.config.etiqueta_unidad} ${u.codigo}?`);
+  if (!confirmar) return;
+
+  state.unidades = state.unidades.filter(x => x.id !== unidadId);
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast(`${state.config.etiqueta_unidad} eliminada`);
+
+  await apiPost("deleteUnidad", { id: unidadId });
+}
+
+async function iniciarOperacion(unidadId, estado) {
+  const u = state.unidades.find(x => x.id === unidadId);
+  const clienteId = document.getElementById("opClienteId").value;
+  if (!clienteId) {
+    toast("Registra primero un cliente");
+    return;
+  }
+  const fechaIngreso = document.getElementById("opFechaIngreso")?.value || "";
+  const cant = Number(document.getElementById("opCantidad").value || 1);
+  const tarifa = Number(document.getElementById("opTarifa").value || u.tarifa_base || 0);
+  const adelanto = Number(document.getElementById("opAdelanto").value || 0);
+  const metodoPago = document.getElementById("opMetodoPago")?.value || "efectivo";
+  const totalBase = redondear(cant * tarifa);
+  if (!u || !(cant > 0) || tarifa < 0 || adelanto < 0) { toast("Revisa cantidad, tarifa y adelanto"); return; }
+  if (adelanto > totalBase) { toast("El adelanto no puede superar el total"); return; }
+  if (u.estado_actual !== "libre") { toast(`${state.config.etiqueta_unidad} no disponible (estado: ${u.estado_actual})`); return; }
+  const opId = uid("OP");
+
+  const op = {
+    id: opId,
+    unidad_id: unidadId,
+    cliente_id: clienteId,
+    fecha_ingreso: fechaIngreso,
+    cantidad_unidades_tiempo: cant,
+    tarifa_pactada: tarifa,
+    estado,
+    total_base: totalBase,
+    total_consumos: 0,
+    total_pagado: adelanto,
+    saldo_pendiente: Math.max(0, totalBase - adelanto)
+  };
+
+  state.operaciones.push(op);
+  if (adelanto > 0) {
+    state.consumosPagos.push({
+      id: uid("MOV"),
+      operacion_id: opId,
+      movimiento: "pago",
+      concepto: estado === "reservada" ? "Adelanto reserva" : "Pago inicial Check-In",
+      metodo_pago: metodoPago,
+      monto: adelanto,
+      fecha_hora: new Date().toISOString()
+    });
+  }
+  u.estado_actual = estado === "check_in" ? "ocupada" : "reservada";
+  guardarLocal();
+
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast(estado === "check_in" ? "Check-In registrado" : "Reserva registrada");
+  await apiPost("crearOperacion", { ...op, adelanto, metodo_pago: metodoPago });
+}
+
+async function confirmarCheckInReserva(opId, unidadId) {
+  const op = state.operaciones.find(o => o.id === opId);
+  const u = state.unidades.find(x => x.id === unidadId);
+  if (op) op.estado = "check_in";
+  if (u) u.estado_actual = "ocupada";
+
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast("Reserva confirmada • Check-In realizado");
+  await apiPost("cambiarEstadoOperacion", { operacion_id: opId, estado: "check_in" });
+}
+
+async function cancelarReserva(opId, unidadId) {
+  if (!confirm("¿Cancelar esta reserva y liberar la unidad?")) return;
+  const op = state.operaciones.find(o => o.id === opId);
+  const u = state.unidades.find(x => x.id === unidadId);
+  if (op) op.estado = "cancelada";
+  if (u) u.estado_actual = "libre";
+
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast("Reserva cancelada");
+  await apiPost("cambiarEstadoOperacion", { operacion_id: opId, estado: "cancelada" });
+}
+
+let movPend = [];
+
+function leerLineaMov() {
+  const tipo = document.getElementById("movTipo").value;
+  const metodo = tipo === "pago" ? (document.getElementById("movMetodo")?.value || (getMetodos()[0] || {}).id || "efectivo") : "interno";
+  const escrito = document.getElementById("movConcepto").value.trim();
+  const monto = redondear(document.getElementById("movMonto").value);
+  if (!escrito && !(monto > 0)) return null;
+  if (!(monto > 0)) { toast("Ingresa un monto mayor a 0"); return false; }
+  return { tipo, metodo, escrito, concepto: escrito || (tipo === "cargo" ? "Extra" : "Abono"), monto };
+}
+
+function agregarLineaMov() {
+  const l = leerLineaMov();
+  if (l === null) { toast("Escribe un concepto y un monto"); return; }
+  if (!l) return;
+  movPend.push(l);
+  document.getElementById("movConcepto").value = "";
+  document.getElementById("movMonto").value = "";
+  document.getElementById("movConcepto").focus();
+  renderLineasMov();
+}
+
+function quitarLineaMov(i) {
+  movPend.splice(i, 1);
+  renderLineasMov();
+}
+
+function renderLineasMov() {
+  const cont = document.getElementById("movLista");
+  if (!cont) return;
+  const m = state.config.moneda_simbolo || "S/";
+  if (!movPend.length) { cont.innerHTML = ""; return; }
+  const suma = t => movPend.filter(l => l.tipo === t).reduce((a, l) => a + l.monto, 0);
+  const filas = movPend.map((l, i) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border, #e2e8f0); font-size:0.9rem;">
+      <span>${l.tipo === "cargo" ? "Cargo" : "Pago"} · ${esc(l.concepto)}${l.tipo === "pago" ? ` (${esc(etiquetaMetodo(l.metodo))})` : ""}</span>
+      <span><strong>${m} ${l.monto.toFixed(2)}</strong>
+        <button type="button" class="btn-secondary" onclick="quitarLineaMov(${i})">✕</button></span>
+    </div>`).join("");
+  const resumen = [suma("cargo") ? `Cargos: ${m} ${suma("cargo").toFixed(2)}` : "", suma("pago") ? `Pagos: ${m} ${suma("pago").toFixed(2)}` : ""].filter(Boolean).join(" · ");
+  cont.innerHTML = `<div style="margin-top:8px;">${filas}<div style="text-align:right; margin-top:6px; font-size:0.85rem; color:var(--muted, #64748b);">${resumen}</div></div>`;
+}
+
+async function agregarMovimiento(opId) {
+  const op = state.operaciones.find(o => o.id === opId);
+  if (!op) return;
+  const extra = leerLineaMov();
+  if (extra === false) return;
+  const lineas = [...movPend];
+  if (extra) lineas.push(extra);
+  if (!lineas.length) { toast("Agrega al menos un concepto con monto"); return; }
+
+  const suma = t => lineas.filter(l => l.tipo === t).reduce((a, l) => a + l.monto, 0);
+  const saldoProyectado = Number(op.saldo_pendiente || 0) + suma("cargo");
+  if (suma("pago") > saldoProyectado + 0.001 &&
+      !confirm(`Los pagos (${suma("pago").toFixed(2)}) superan el saldo pendiente (${saldoProyectado.toFixed(2)}). ¿Registrar de todos modos?`)) return;
+
+  const ahora = new Date().toISOString();
+  lineas.forEach(l => {
+    if (l.escrito) registrarConcepto(l.tipo, l.escrito);
+    state.consumosPagos.push({ id: uid("MOV"), operacion_id: opId, movimiento: l.tipo, concepto: l.concepto, metodo_pago: l.metodo, monto: l.monto, fecha_hora: ahora });
+  });
+  movPend = [];
+
+  recalcularOp(op);
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast(lineas.length > 1 ? `${lineas.length} movimientos guardados` : "Movimiento guardado");
+  for (const l of lineas) {
+    await apiPost("registrarMovimiento", { operacion_id: opId, movimiento: l.tipo, metodo_pago: l.tipo === "pago" ? l.metodo : "", concepto: l.concepto, monto: l.monto });
+  }
+}
+
+async function finalizarCheckOut(opId, unidadId) {
+  const op = state.operaciones.find(o => o.id === opId);
+  const u = state.unidades.find(x => x.id === unidadId);
+  if (op && Number(op.saldo_pendiente || 0) > 0.009 &&
+      !confirm(`Saldo pendiente: ${state.config.moneda_simbolo} ${Number(op.saldo_pendiente).toFixed(2)}. ¿Hacer Check-Out de todos modos?`)) return;
+  if (op) op.estado = "check_out";
+  if (u) u.estado_actual = "limpieza";
+
+  guardarLocal();
+  cerrarModal("modalUnidad");
+  renderAll();
+  toast("Check-Out completado • Unidad pasa a limpieza");
+  await apiPost("cambiarEstadoOperacion", { operacion_id: opId, estado: "check_out" });
+}
+
+let qrCtx = null;
+
+async function registrarPago(op, monto, metodo, concepto) {
+  state.consumosPagos.push({ id: uid("MOV"), operacion_id: op.id, movimiento: "pago", concepto, metodo_pago: metodo, monto, fecha_hora: new Date().toISOString() });
+  recalcularOp(op);
+  guardarLocal();
+  renderAll();
+  await apiPost("registrarMovimiento", { operacion_id: op.id, movimiento: "pago", metodo_pago: metodo, concepto, monto });
+}
+
+function cargarImagenQR(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 520 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k);
+    c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    window._qrTmp = c.toDataURL("image/png");
+    URL.revokeObjectURL(url);
+    const p = document.getElementById("cfgQrPreview");
+    p.src = window._qrTmp;
+    p.style.display = "block";
+  };
+  img.onerror = () => toast("No se pudo leer la imagen");
+  img.src = url;
+}
+
+function abrirCobroQR(opId) {
+  const op = state.operaciones.find(o => o.id === opId);
+  if (!op) return;
+  qrCtx = { opId, ref: null, timer: null, token: 0 };
+  document.getElementById("qrMonto").value = Number(op.saldo_pendiente || 0).toFixed(2);
+  cerrarModal("modalUnidad");
+  document.getElementById("modalQR").classList.add("open");
+  actualizarQR();
+}
+
+function cerrarCobroQR() {
+  if (qrCtx) clearInterval(qrCtx.timer);
+  qrCtx = null;
+  cerrarModal("modalQR");
+}
+
+function dibujarQR(cont, texto) {
+  return new Promise(res => {
+    const pintar = () => { cont.innerHTML = ""; new QRCode(cont, { text: texto, width: 240, height: 240 }); res(); };
+    if (window.QRCode) return pintar();
+    const sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    sc.onload = pintar;
+    sc.onerror = () => { cont.textContent = "No se pudo cargar el generador de QR"; res(); };
+    document.head.appendChild(sc);
+  });
+}
+
+async function actualizarQR() {
+  if (!qrCtx) return;
+  clearInterval(qrCtx.timer);
+  const token = ++qrCtx.token;
+  const m = state.config.moneda_simbolo || "S/";
+  const monto = redondear(document.getElementById("qrMonto").value);
+  const cont = document.getElementById("qrContenedor");
+  const est = document.getElementById("qrEstado");
+  if (!(monto > 0)) { cont.innerHTML = ""; est.textContent = "Ingresa un importe mayor a 0"; return; }
+
+  if (state.config.qr_modo === "api") {
+    // Modo dinámico: Apps Script debe devolver { ok:true, data:{ payload | imagen, referencia } }
+    est.textContent = "Generando QR…";
+    const r = await apiPost("generarQR", { operacion_id: qrCtx.opId, monto, moneda: m }, false);
+    if (!qrCtx || token !== qrCtx.token) return;
+    const d = r && r.ok && r.data;
+    if (!d) { cont.innerHTML = ""; est.textContent = "No se pudo generar el QR: " + ((r && r.error) || "sin respuesta"); return; }
+    qrCtx.ref = d.referencia || null;
+    if (d.imagen) cont.innerHTML = `<img src="${esc(d.imagen)}" alt="QR de pago" style="width:240px; height:240px;" />`;
+    else if (d.payload) await dibujarQR(cont, d.payload);
+    est.textContent = qrCtx.ref ? "Esperando que el cliente pague…" : "El cliente escanea y paga. Confirma cuando lo veas.";
+    if (qrCtx.ref) qrCtx.timer = setInterval(consultarPagoQR, 4000);
+    return;
+  }
+
+  // Modo fijo: tu QR + importe bien visible (el cliente lo digita en su app)
+  if (!state.config.qr_imagen) {
+    cont.innerHTML = `<p style="color:var(--ocupada);">Sube tu QR en Ajustes para usar este cobro.</p>`;
+    est.textContent = "";
+    return;
+  }
+  cont.innerHTML = `<img src="${esc(state.config.qr_imagen)}" alt="QR de cobro" style="max-width:240px; max-height:240px;" />`;
+  est.textContent = `${state.config.qr_etiqueta || "Mi QR"}: el cliente escanea e ingresa ${m} ${monto.toFixed(2)}. Confirma cuando veas el pago en tu app.`;
+}
+
+async function consultarPagoQR() {
+  const abierto = document.getElementById("modalQR").classList.contains("open");
+  if (!qrCtx || !abierto) { if (qrCtx) clearInterval(qrCtx.timer); return; }
+  try {
+    // Apps Script debe responder { ok:true, data:{ pagado:true|false } }
+    const r = await apiGet("estadoPagoQR", { referencia: qrCtx.ref });
+    if (r && r.ok && r.data && r.data.pagado) { clearInterval(qrCtx.timer); await confirmarPagoQR(true); }
+  } catch (e) { /* se reintenta en el próximo ciclo */ }
+}
+
+async function confirmarPagoQR(auto = false) {
+  if (!qrCtx) return;
+  const op = state.operaciones.find(o => o.id === qrCtx.opId);
+  const monto = redondear(document.getElementById("qrMonto").value);
+  if (!op || !(monto > 0)) { toast("Ingresa un importe mayor a 0"); return; }
+  if (!auto && monto > Number(op.saldo_pendiente || 0) + 0.001 &&
+      !confirm("El importe supera el saldo pendiente. ¿Registrar de todos modos?")) return;
+  cerrarCobroQR();
+  await registrarPago(op, monto, "qr", op.estado === "reservada" ? "Adelanto reserva (QR)" : "Pago con QR");
+  toast(auto ? "Pago QR confirmado automáticamente" : "Pago con QR registrado");
+}
+
+let catTmp = null;
+const CAT_IDS = { metodos: "catMetodos", cargo: "catCargo", pago: "catPago" };
+
+function renderCatalogos() {
+  const fila = (g, i, v) => `<div style="display:flex; gap:6px; margin-bottom:6px;">
+      <input value="${esc(v)}" oninput="editarCat('${g}', ${i}, this.value)" />
+      <button type="button" class="btn-secondary" onclick="quitarCat('${g}', ${i})">✕</button></div>`;
+  document.getElementById("catMetodos").innerHTML = catTmp.metodos.map((x, i) => fila("metodos", i, x.label)).join("");
+  document.getElementById("catCargo").innerHTML = catTmp.cargo.map((x, i) => fila("cargo", i, x)).join("");
+  document.getElementById("catPago").innerHTML = catTmp.pago.map((x, i) => fila("pago", i, x)).join("");
+}
+function editarCat(g, i, v) { if (g === "metodos") catTmp.metodos[i].label = v; else catTmp[g][i] = v; }
+function quitarCat(g, i) {
+  if (g === "metodos" && catTmp.metodos.length <= 1) { toast("Debe quedar al menos un tipo de pago"); return; }
+  catTmp[g].splice(i, 1);
+  renderCatalogos();
+}
+function agregarCat(g) {
+  if (g === "metodos") catTmp.metodos.push({ id: "", label: "" }); else catTmp[g].push("");
+  renderCatalogos();
+  const inputs = document.querySelectorAll("#" + CAT_IDS[g] + " input");
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+function aplicarCatalogos() {
+  if (!catTmp) return;
+  const unicos = arr => { const v = new Set(); return arr.map(x => String(x).trim()).filter(x => x && !v.has(x.toLowerCase()) && v.add(x.toLowerCase())); };
+  const ocupados = new Set(catTmp.metodos.map(x => x.id).filter(Boolean));
+  const vistos = new Set();
+  const metodos = [];
+  catTmp.metodos.forEach(x => {
+    const label = x.label.trim();
+    if (!label || vistos.has(label.toLowerCase())) return;
+    vistos.add(label.toLowerCase());
+    let id = x.id;
+    if (!id) {
+      const base = label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "metodo";
+      id = base;
+      for (let k = 2; ocupados.has(id); k++) id = base + "_" + k;
+      ocupados.add(id);
+    }
+    metodos.push({ id, label });
+  });
+  state.config.metodos_pago = metodos.length ? metodos : METODOS_DEF.map(x => ({ id: x.id, label: x.label }));
+  state.config.conceptos_cargo = unicos(catTmp.cargo);
+  state.config.conceptos_pago = unicos(catTmp.pago);
+}
+
+function abrirModalCliente() {
+  document.getElementById("modalCliente").classList.add("open");
+}
+
+async function guardarCliente() {
+  const cli = {
+    id: uid("C"),
+    tipo_doc: document.getElementById("cliTipoDoc").value,
+    num_doc: document.getElementById("cliNumDoc").value.trim(),
+    nombre_razon_social: document.getElementById("cliNombre").value.trim(),
+    telefono: document.getElementById("cliTelefono").value.trim(),
+    extra: document.getElementById("cliExtra").value.trim()
+  };
+  if (!cli.num_doc || !cli.nombre_razon_social) {
+    toast("Completa documento y nombre");
+    return;
+  }
+  state.clientes.push(cli);
+  guardarLocal();
+  cerrarModal("modalCliente");
+  renderAll();
+  toast("Cliente guardado");
+  await apiPost("upsertCliente", cli);
+}
+
+function abrirModalAjustes() {
+  catTmp = { metodos: getMetodos().map(x => ({ ...x })), cargo: [...getConceptos("cargo")], pago: [...getConceptos("pago")] };
+  renderCatalogos();
+  document.getElementById("cfgScriptUrl").value = state.scriptUrl || "";
+  document.getElementById("cfgApiKey").value = state.apiKey || "";
+  document.getElementById("cfgNombreNegocio").value = state.config.nombre_negocio || "";
+  document.getElementById("cfgEtiquetaUnidad").value = state.config.etiqueta_unidad || "";
+  document.getElementById("cfgEtiquetaCliente").value = state.config.etiqueta_cliente || "";
+  document.getElementById("cfgUnidadTiempo").value = state.config.unidad_tiempo || "";
+  document.getElementById("cfgMoneda").value = state.config.moneda_simbolo || "S/";
+  document.getElementById("cfgQrModo").value = state.config.qr_modo || "estatico";
+  document.getElementById("cfgQrEtiqueta").value = state.config.qr_etiqueta || "";
+  window._qrTmp = undefined;
+  const prev = document.getElementById("cfgQrPreview");
+  prev.src = state.config.qr_imagen || "";
+  prev.style.display = state.config.qr_imagen ? "block" : "none";
+  document.getElementById("modalAjustes").classList.add("open");
+}
+
+function guardarAjustes() {
+  state.scriptUrl = document.getElementById("cfgScriptUrl").value.trim();
+  state.apiKey = document.getElementById("cfgApiKey").value.trim();
+  state.config.nombre_negocio = document.getElementById("cfgNombreNegocio").value.trim() || "Mi Negocio";
+  state.config.etiqueta_unidad = document.getElementById("cfgEtiquetaUnidad").value.trim() || "Unidad";
+  state.config.etiqueta_cliente = document.getElementById("cfgEtiquetaCliente").value.trim() || "Cliente";
+  state.config.unidad_tiempo = document.getElementById("cfgUnidadTiempo").value.trim() || "unidad";
+  state.config.moneda_simbolo = document.getElementById("cfgMoneda").value.trim() || "S/";
+  state.config.qr_modo = document.getElementById("cfgQrModo").value;
+  state.config.qr_etiqueta = document.getElementById("cfgQrEtiqueta").value.trim();
+  if (window._qrTmp) state.config.qr_imagen = window._qrTmp;
+  aplicarCatalogos();
+  guardarLocal();
+  cerrarModal("modalAjustes");
+  renderAll();
+  toast("Ajustes guardados");
+}
+
+function renderOperaciones() {
+  const m = state.config.moneda_simbolo || "S/";
+  document.getElementById("tablaOperaciones").innerHTML = state.operaciones.map(o => {
+    const u = state.unidades.find(x => x.id === o.unidad_id);
+    const c = state.clientes.find(x => x.id === o.cliente_id);
+    const total = Number(o.total_base || 0) + Number(o.total_consumos || 0);
+    const badgeClass = o.estado === "check_in" ? "ocupada" : (o.estado === "reservada" ? "reservada" : "libre");
+    return `
+      <tr>
+        <td>${esc(o.id)}</td>
+        <td>${esc(u ? u.codigo : o.unidad_id)}</td>
+        <td>${esc(c ? c.nombre_razon_social : o.cliente_id)}</td>
+        <td><span class="badge ${badgeClass}">${esc(o.estado)}</span></td>
+        <td>${m} ${total.toFixed(2)}</td>
+        <td>${m} ${Number(o.total_pagado || 0).toFixed(2)}</td>
+        <td><strong>${m} ${Number(o.saldo_pendiente || 0).toFixed(2)}</strong></td>
+        <td>${u ? `<button class="btn-secondary" onclick="abrirModalUnidad('${u.id}')">Gestionar</button>` : ""}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderClientes() {
+  document.getElementById("tablaClientes").innerHTML = state.clientes.map(c => `
+    <tr>
+      <td>${esc(c.tipo_doc)}: ${esc(c.num_doc)}</td>
+      <td>${esc(c.nombre_razon_social)}</td>
+      <td>${esc(c.telefono || "-")}</td>
+      <td>${esc(c.extra || "-")}</td>
+    </tr>
+  `).join("");
+}
+
+function renderComprobantes() {
+  const m = state.config.moneda_simbolo || "S/";
+  document.getElementById("tablaComprobantes").innerHTML = state.comprobantes.map(cp => `
+    <tr>
+      <td><strong>${esc(cp.numero_completo)}</strong></td>
+      <td>${esc(cp.tipo_comprobante)}</td>
+      <td>${esc(cp.operacion_id)}</td>
+      <td>${m} ${Number(cp.total || 0).toFixed(2)}</td>
+      <td>${esc(cp.estado_sunat)}</td>
+      <td><button class="btn-secondary" onclick="reimprimirComprobante('${cp.id}')">Reimprimir</button></td>
+    </tr>
+  `).join("");
+}
+
+function cambiarTab(tabName, btn) {
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".tab-content").forEach(sec => sec.style.display = "none");
+  document.getElementById("tab-" + tabName).style.display = "block";
+
+  const titulos = {
+    tablero: "Tablero de control",
+    operaciones: "Operaciones y caja",
+    cierre: "Cierre de caja por turno",
+    clientes: "Directorio de clientes",
+    comprobantes: "Comprobantes emitidos"
+  };
+  document.getElementById("tituloSeccionActual").textContent = titulos[tabName] || "Panel";
+  if (tabName === "cierre") renderCierreCaja();
+}
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+// Cerrar cualquier modal abierto con la tecla Escape
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".modal-backdrop.open").forEach(function (backdrop) {
+      backdrop.classList.remove("open");
+    });
+  }
+});
+
+// Cerrar cualquier modal abierto al hacer clic sobre el fondo oscuro
+document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
+  backdrop.addEventListener("click", function (e) {
+    if (e.target === backdrop) {
+      backdrop.classList.remove("open");
+    }
+  });
+});
+
+init();
+</script>
+</body>
+</html>
